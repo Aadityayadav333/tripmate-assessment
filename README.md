@@ -12,10 +12,9 @@ runs them in the right order, and writes one grounded answer. It does
 not use keyword routing or a fixed script: the LLM reads the tool
 descriptions and chooses.
 
--   **Demo video (YouTube):** [Watch the TripMate
+-   **Loom video (YouTube):** [Watch the TripMate
     demo](https://youtu.be/Q1z80RpN8mQ)
--   **Demo video (Loom):** `<paste your Loom link here>` (optional)
--   **Repository:** `<paste your GitHub link here>`
+
 
 ## Contents
 
