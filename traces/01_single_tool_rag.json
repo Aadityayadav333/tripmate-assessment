@@ -1,0 +1,51 @@
+{
+  "query": "Do I need a visa to visit Tokyo? I'm a US citizen.",
+  "tools_used": [
+    "search_destination_guide"
+  ],
+  "answer": "**Tokyo – Visa (US Citizens)**  \n- US passport holders can enter Japan visa‑free for short tourist stays (usually up to 90 days).  \n- Must have a valid passport with sufficient remaining validity.  \n- Usually required to show a return or onward ticket.  \n\n*Please verify the latest requirements with the official Japanese embassy or government immigration website.*",
+  "trace": [
+    {
+      "step": 1,
+      "type": "llm_decision",
+      "tool_calls": [
+        {
+          "name": "search_destination_guide",
+          "args": {
+            "city": "Tokyo",
+            "query": "visa requirements for US citizen",
+            "reason": "Check visa info for US citizen traveling to Tokyo",
+            "topic": "visa"
+          },
+          "reason": "Check visa info for US citizen traveling to Tokyo"
+        }
+      ],
+      "content": ""
+    },
+    {
+      "type": "tool_result",
+      "name": "search_destination_guide",
+      "args": {
+        "city": "Tokyo",
+        "query": "visa requirements for US citizen",
+        "reason": "Check visa info for US citizen traveling to Tokyo",
+        "topic": "visa"
+      },
+      "result": [
+        "Tokyo (Japan) - Visa & Entry: Many nationalities — including most EU countries, the UK, the US, Canada, and Australia — can enter Japan visa-free for short tourist stays (typically up to 90 days), though exact allowances vary by passport. Travelers should have a valid passport with sufficient remaining validity and often a return/onward ticket."
+      ],
+      "ok": true,
+      "duration_ms": 85.3
+    },
+    {
+      "step": 2,
+      "type": "llm_decision",
+      "tool_calls": [],
+      "content": "**Tokyo – Visa (US Citizens)**  \n- US passport holders can enter Japan visa‑free for short tourist stays (usually up to 90 days).  \n- Must have a valid passport with sufficient remaining validity.  \n- Usually required to show a return or onward ticket.  \n\n*Please verify the latest requirements with the official Japanese embassy or government immigration website.*"
+    },
+    {
+      "type": "final_answer",
+      "content": "**Tokyo – Visa (US Citizens)**  \n- US passport holders can enter Japan visa‑free for short tourist stays (usually up to 90 days).  \n- Must have a valid passport with sufficient remaining validity.  \n- Usually required to show a return or onward ticket.  \n\n*Please verify the latest requirements with the official Japanese embassy or government immigration website.*"
+    }
+  ]
+}

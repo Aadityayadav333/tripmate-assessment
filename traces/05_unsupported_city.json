@@ -1,0 +1,17 @@
+{
+  "query": "What's the best time to visit Berlin?",
+  "tools_used": [],
+  "answer": "**Sorry, I can’t help with Berlin.**  \n\nI can provide information on visa requirements, best travel times, packing tips, local customs, safety, or weather for **Tokyo, Reykjavik, Bangkok, or Barcelona**. Let me know if you’d like details for any of those destinations!",
+  "trace": [
+    {
+      "step": 1,
+      "type": "llm_decision",
+      "tool_calls": [],
+      "content": "**Sorry, I can’t help with Berlin.**  \n\nI can provide information on visa requirements, best travel times, packing tips, local customs, safety, or weather for **Tokyo, Reykjavik, Bangkok, or Barcelona**. Let me know if you’d like details for any of those destinations!"
+    },
+    {
+      "type": "final_answer",
+      "content": "**Sorry, I can’t help with Berlin.**  \n\nI can provide information on visa requirements, best travel times, packing tips, local customs, safety, or weather for **Tokyo, Reykjavik, Bangkok, or Barcelona**. Let me know if you’d like details for any of those destinations!"
+    }
+  ]
+}

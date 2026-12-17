@@ -1,0 +1,30 @@
+@'
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+.cache/
+vectorstore/
+*.faiss
+*.index
+logs/
+*.log
+.coverage
+htmlcov/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+'@ | Set-Content -Encoding utf8 .gitignore
+# Local project inventory
+project_files.txt
+
+# Local caches
+.cache/

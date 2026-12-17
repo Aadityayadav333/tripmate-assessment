@@ -1,0 +1,17 @@
+{
+  "query": "What should I pack?",
+  "tools_used": [],
+  "answer": "**Which city are you traveling to?** (Tokyo, Reykjavik, Bangkok, or Barcelona)",
+  "trace": [
+    {
+      "step": 1,
+      "type": "llm_decision",
+      "tool_calls": [],
+      "content": "**Which city are you traveling to?** (Tokyo, Reykjavik, Bangkok, or Barcelona)"
+    },
+    {
+      "type": "final_answer",
+      "content": "**Which city are you traveling to?** (Tokyo, Reykjavik, Bangkok, or Barcelona)"
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripMate — AI travel assistant</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✈️</text></svg>">
+<style>
+  :root { --bg:#f5f7fb; --card:#fff; --ink:#1b2430; --muted:#6a7686; --brand:#1f6feb; --bubble:#e8f0fe; --line:#dde3ec; --ok:#1a7f37; --bad:#b42318; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#10151c; --card:#1a212b; --ink:#e6ebf2; --muted:#93a0b2; --bubble:#1d2f4d; --line:#2b3544; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  .app { max-width:820px; margin:0 auto; height:100vh; display:flex; flex-direction:column; padding:12px; }
+  header { padding:8px 4px 12px; }
+  h1 { margin:0; font-size:20px; } .sub { color:var(--muted); font-size:13px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .chip { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:5px 11px; font-size:13px; cursor:pointer; }
+  .chip:hover { border-color:var(--brand); }
+  #log { flex:1; overflow-y:auto; padding:8px 2px; display:flex; flex-direction:column; gap:12px; }
+  .msg { max-width:92%; padding:10px 14px; border-radius:14px; background:var(--card); border:1px solid var(--line); overflow-wrap:anywhere; }
+  .msg.user { align-self:flex-end; background:var(--bubble); border-color:transparent; white-space:pre-wrap; }
+  .msg.bot { align-self:flex-start; }
+  .msg.err { color:var(--bad); }
+  .msg table { border-collapse:collapse; display:block; overflow-x:auto; } .msg th,.msg td { border:1px solid var(--line); padding:4px 8px; text-align:left; }
+  .msg p { margin:.4em 0; } .msg ul { margin:.4em 0; padding-left:1.2em; }
+  .tools { margin-top:8px; font-size:12px; color:var(--muted); }
+  .badge { display:inline-block; background:var(--bubble); color:var(--brand); border-radius:6px; padding:1px 7px; margin-right:4px; font-weight:600; }
+  details { margin-top:6px; } summary { cursor:pointer; }
+  .step { margin:6px 0; padding:6px 8px; border-left:3px solid var(--line); font-size:12px; }
+  .step.ok { border-color:var(--ok); } .step.fail { border-color:var(--bad); }
+  pre { margin:4px 0 0; white-space:pre-wrap; word-break:break-word; font-size:11.5px; background:var(--bg); padding:6px; border-radius:6px; max-height:180px; overflow:auto; }
+  form { display:flex; gap:8px; padding-top:8px; }
+  input { flex:1; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:15px; }
+  button.send { padding:0 20px; border:0; border-radius:12px; background:var(--brand); color:#fff; font-size:15px; cursor:pointer; }
+  button:disabled { opacity:.55; cursor:wait; }
+  .typing { color:var(--muted); font-style:italic; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+        <h1>✈️ TripMate <button type="button" class="chip" id="newchat" style="float:right">New chat</button></h1>
+    <div class="sub">Ask about visas, weather, packing, customs and safety — Tokyo · Reykjavik · Bangkok · Barcelona</div>
+    <div class="chips" id="chips"></div>
+  
+  </header>
+  <div id="log"></div>
+  <form id="form" autocomplete="off">
+    <input id="q" placeholder="e.g. What should I pack for Reykjavik in December?" maxlength="1000" autofocus>
+    <button class="send" id="send" type="submit">Send</button>
+  </form>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script>
+const EXAMPLES = [
+  "What should I pack for Reykjavik in December?",
+  "Do I need a visa for Tokyo? I'm a US citizen.",
+  "How warm and rainy is Bangkok in July?",
+  "Can you book my flight to Barcelona?",
+];
+let history = [];   // prior turns sent with every request so follow-ups like "this month" work
+const log = document.getElementById("log"), form = document.getElementById("form"),
+      input = document.getElementById("q"), sendBtn = document.getElementById("send");
+
+EXAMPLES.forEach(t => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t;
+  b.onclick = () => { input.value = t; form.requestSubmit(); };
+  document.getElementById("chips").appendChild(b);
+});
+
+function addMsg(cls, text) {
+  const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text;
+  log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+}
+function renderMarkdown(el, text) {
+  if (window.marked && window.DOMPurify) el.innerHTML = DOMPurify.sanitize(marked.parse(text));
+  else { el.style.whiteSpace = "pre-wrap"; el.textContent = text; }  // CDN unavailable -> plain text
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+function renderTrace(box, data) {
+  const used = data.tools_used || [];
+  const tools = el("div", "tools");
+  tools.appendChild(el("span", "", "Tools used: "));
+  if (!used.length) tools.appendChild(el("span", "", "none (answered directly)"));
+  used.forEach(n => tools.appendChild(el("span", "badge", n)));
+  box.appendChild(tools);
+
+  const det = el("details"); det.appendChild(el("summary", "", "Reasoning trace"));
+  (data.trace || []).forEach(ev => {
+    if (ev.type === "llm_decision") {
+      if (!ev.tool_calls.length) { det.appendChild(el("div", "step", `Step ${ev.step}: model wrote the final answer`)); return; }
+      ev.tool_calls.forEach(c => {
+        const s = el("div", "step", `Step ${ev.step}: model chose ${c.name}` + (c.reason ? ` — ${c.reason}` : ""));
+        const {reason, ...args} = c.args || {}; s.appendChild(el("pre", "", JSON.stringify(args)));
+        det.appendChild(s);
+      });
+    } else if (ev.type === "tool_result") {
+      const s = el("div", "step " + (ev.ok ? "ok" : "fail"), `${ev.name} → ${ev.ok ? "ok" : "error"} (${ev.duration_ms} ms)`);
+      s.appendChild(el("pre", "", JSON.stringify(ev.result, null, 1))); det.appendChild(s);
+    } else if (ev.type === "error") {
+      det.appendChild(el("div", "step fail", `Error: ${ev.message}`));
+    }
+  });
+  box.appendChild(det);
+}
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const q = input.value.trim(); if (!q) return;
+  addMsg("user", q); input.value = ""; sendBtn.disabled = true; input.disabled = true;
+  const wait = addMsg("bot typing", "TripMate is thinking…");
+  try {
+    const r = await fetch("/chat", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({query: q, history: history.slice(-12)}) });
+    const data = await r.json().catch(() => ({}));
+    wait.remove();
+    if (!r.ok && !data.answer) { addMsg("bot err", data.error || `Request failed (${r.status})`); }
+    else {
+      const box = addMsg("bot", ""); renderMarkdown(box, data.answer || "");
+      renderTrace(box, data);
+            if (r.ok && data.answer) history.push({role: "user", content: q}, {role: "assistant", content: data.answer});
+    }
+  } catch (err) { wait.remove(); addMsg("bot err", "Could not reach the server. Is `python app.py` running?"); }
+  sendBtn.disabled = false; input.disabled = false; input.focus(); log.scrollTop = log.scrollHeight;
+});
+</script>
+</body>
+</html>
